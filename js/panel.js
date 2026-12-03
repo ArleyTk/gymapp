@@ -1,7 +1,9 @@
 import { getMembers, createMember, deleteMember } from "./api.js";
+import { validarSocio } from "./validators.js";
 
 const lista = document.getElementById("lista-socios");
 const mensaje = document.getElementById("mensaje");
+const errorForm = document.getElementById("error-form");
 const form = document.getElementById("form-inscripcion");
 const btnEnviar = form.querySelector('button[type="submit"]');
 
@@ -56,6 +58,13 @@ form.addEventListener("submit", async (e) => {
     birthDate: form.nacimiento.value,
     plan: form.plan.value,
   };
+
+  const validacion = validarSocio(nuevo);
+  if (!validacion.ok) {
+    errorForm.textContent = validacion.mensaje;
+    return;
+  }
+  errorForm.textContent = "";
 
   btnEnviar.disabled = true;
   try {
