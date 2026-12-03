@@ -1,4 +1,4 @@
-import { getMembers, createMember, deleteMember } from "./api.js";
+import { getMembers, createMember, deleteMember, findMemberByDocument } from "./api.js";
 import { validarSocio } from "./validators.js";
 
 const lista = document.getElementById("lista-socios");
@@ -68,6 +68,12 @@ form.addEventListener("submit", async (e) => {
 
   btnEnviar.disabled = true;
   try {
+    const existente = await findMemberByDocument(nuevo.document);
+    if (existente) {
+      errorForm.textContent = "Ya existe un socio con ese documento.";
+      return;
+    }
+
     await createMember(nuevo);
     form.reset();
     await cargarSocios();
