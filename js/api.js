@@ -28,3 +28,12 @@ export async function deleteMember(id) {
     throw new Error(`No se pudo eliminar el socio (HTTP ${res.status})`);
   }
 }
+
+export async function findMemberByDocument(document) {
+  const res = await fetch(`${MEMBERS_URL}?document=${encodeURIComponent(document)}`);
+  if (!res.ok) {
+    throw new Error(`No se pudo consultar el documento (HTTP ${res.status})`);
+  }
+  const resultados = await res.json();
+  return resultados.length > 0 ? resultados[0] : null;
+}
