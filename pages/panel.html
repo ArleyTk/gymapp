@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GymApp - Panel</title>
+</head>
+<body>
+  <header>
+    <h1>GymApp - Panel</h1>
+    <button id="btn-cerrar-sesion">Cerrar sesión</button>
+  </header>
+
+  <main>
+    <section>
+      <h2>Inscribir socio</h2>
+      <form id="form-inscripcion">
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" name="nombre" required>
+
+        <label for="documento">Documento</label>
+        <input type="text" id="documento" name="documento" required>
+
+        <label for="nacimiento">Fecha de nacimiento</label>
+        <input type="date" id="nacimiento" name="nacimiento" required>
+
+        <label for="plan">Plan</label>
+        <select id="plan" name="plan" required>
+          <option value="">Selecciona un plan</option>
+          <option value="Mensual">Mensual</option>
+          <option value="Trimestral">Trimestral</option>
+          <option value="Anual">Anual</option>
+        </select>
+
+        <button type="submit">Inscribir</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Lista de socios</h2>
+      <div id="lista-socios"></div>
+    </section>
+  </main>
+</body>
+</html>
