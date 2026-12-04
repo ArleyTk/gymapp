@@ -3,12 +3,15 @@ import { validarSocio } from "./validators.js";
 
 const lista = document.getElementById("lista-socios");
 const mensaje = document.getElementById("mensaje");
-const errorForm = document.getElementById("error-form");
 const form = document.getElementById("form-inscripcion");
 const btnEnviar = form.querySelector('button[type="submit"]');
 
 function mostrarMensaje(texto) {
   mensaje.textContent = texto;
+}
+
+function alertaError(titulo, texto) {
+  return Swal.fire({ icon: "error", title: titulo, text: texto });
 }
 
 function renderSocios(socios) {
@@ -31,6 +34,7 @@ function renderSocios(socios) {
     btn.type = "button";
     btn.textContent = "Eliminar";
     btn.dataset.id = socio.id;
+    btn.dataset.name = socio.name;
 
     item.append(info, btn);
     lista.appendChild(item);
@@ -61,24 +65,36 @@ form.addEventListener("submit", async (e) => {
 
   const validacion = validarSocio(nuevo);
   if (!validacion.ok) {
-    errorForm.textContent = validacion.mensaje;
+    await Swal.fire({
+      icon: "warning",
+      title: "Datos no válidos",
+      text: validacion.mensaje,
+    });
     return;
   }
-  errorForm.textContent = "";
 
   btnEnviar.disabled = true;
   try {
     const existente = await findMemberByDocument(nuevo.document);
     if (existente) {
-      errorForm.textContent = "Ya existe un socio con ese documento.";
+      await Swal.fire({
+        icon: "warning",
+        title: "Documento repetido",
+        text: "Ya existe un socio con ese documento.",
+      });
       return;
     }
 
     await createMember(nuevo);
     form.reset();
     await cargarSocios();
+    await Swal.fire({
+      icon: "success",
+      title: "Socio inscrito",
+      text: `${nuevo.name} quedó inscrito correctamente.`,
+    });
   } catch (error) {
-    mostrarMensaje("No pudimos conectar con el servidor");
+    await alertaError("Error del servidor", "No pudimos conectar con el servidor");
   } finally {
     btnEnviar.disabled = false;
   }
@@ -88,13 +104,23 @@ lista.addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-id]");
   if (!btn) return;
 
+  const confirmacion = await Swal.fire({
+    icon: "question",
+    title: "Eliminar socio",
+    text: `¿Seguro que deseas eliminar a ${btn.dataset.name}?`,
+    showCancelButton: true,
+    confirmButtonText: "Sí, eliminar",
+    cancelButtonText: "Cancelar",
+  });
+  if (!confirmacion.isConfirmed) return;
+
   btn.disabled = true;
   try {
     await deleteMember(btn.dataset.id);
     await cargarSocios();
   } catch (error) {
-    mostrarMensaje("No pudimos conectar con el servidor");
     btn.disabled = false;
+    await alertaError("Error del servidor", "No pudimos conectar con el servidor");
   }
 });
 
